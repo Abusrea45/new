@@ -1,0 +1,29 @@
+{% load static %}
+<header class="navbar">
+  <a href="{% url 'recipes:home' %}" class="brand">
+    <img src="{% static 'images/logo.png' %}" alt="Cravely" class="brand-logo">
+  </a>
+  <nav aria-label="Main navigation">
+    <ul class="nav-links">
+      {% if user.is_authenticated %}
+        {% if user.role == 'admin' %}
+          <li><a href="{% url 'recipes:manage' %}">Recipe management</a></li>
+          <li><a href="{% url 'recipes:add' %}">Add recipe</a></li>
+        {% else %}
+          <li><a href="{% url 'recipes:browse' %}">Browse</a></li>
+          <li><a href="{% url 'recipes:favorites' %}">My Favorites</a></li>
+        {% endif %}
+        <li><span class="nav-user">{{ user.username }}</span></li>
+        <li>
+          <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline nav-logout">Log out</button>
+          </form>
+        </li>
+      {% else %}
+        <li><a href="{% url 'accounts:login' %}">Log in</a></li>
+        <li><a class="btn btn-primary" href="{% url 'accounts:signup' %}">Sign up</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+</header>

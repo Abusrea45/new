@@ -1,26 +1,54 @@
-# Cravely — IS231 Recipe Finder
+# Cravely — Django Recipe Finder
 
-Cravely is a browser-based recipe finder for the IS231 project. It uses HTML, CSS, and vanilla JavaScript; records are stored in the browser rather than on a server.
+Cravely is a Django 5.2 LTS recipe finder. Django's SQLite database is the only backend. The front end uses plain HTML, CSS and vanilla JavaScript.
 
-## Pages
+## Run locally
 
-- `index.html` — landing page and course categories.
-- `signup.html` and `login.html` — account creation and login for Users and Administrators.
-- `browse.html` — search filters, recipe cards, and a no-results state.
-- `recipe-details.html` — ingredients, quantities, description, and readable preparation steps.
-- `favorites.html` — saved recipes and a remove state.
-- `dashboard.html` — administrator recipe list, search, editing, and confirmed deletion.
-- `recipe-form.html` — add and edit recipes; pass `?id=<recipe-id>` to edit. Recipes require a unique name, at least one ingredient, and no repeated ingredient names.
-- `edit-recipe.html` — compatibility redirect to the shared recipe form.
+1. Activate the virtual environment in `.venv`.
+2. Install dependencies with `python -m pip install -r requirements.txt`.
+3. Run `python manage.py migrate`.
+4. Run `python manage.py runserver`.
+5. Open `http://127.0.0.1:8000/`.
 
-Open `index.html` in a browser. Web Crypto password hashing is available on secure origins (HTTPS or localhost); use localhost if the browser does not expose Web Crypto for a local file.
+The included `db.sqlite3` contains the course database. A clean copy can be initialized with `python manage.py migrate`.
 
-## Storage and sessions
+## Project structure
 
-`js/storage.js` is the only script that accesses `localStorage`. Each table (`users`, `recipes`, and `favorites`) is stored as a JSON array under a `cravely_v2_`-prefixed key; its monotonically increasing ID counter uses a corresponding `_nextId` key. This versioned namespace keeps the new schema separate from the previous demo's incompatible keys. Recipe records contain their ingredient name/quantity pairs and creator ID; favorites link user and recipe IDs. All administrators share one recipe catalogue and can edit any recipe; `createdBy` is retained on every recipe. User sessions contain only the user's ID, username, and role in `sessionStorage`, so they last for the current tab and are cleared on logout. Passwords are SHA-256 digests created with the Web Crypto API, not plain text.
+- `config` — Django project settings and root URLs.
+- `accounts` — custom `User` model, sign-up, login and POST logout.
+- `recipes` — recipe, ingredient and favorite models, forms, views and URLs.
+- `templates` — shared `base.html`, `_navbar.html`, authentication and recipe pages.
+- `static` — Phase 1 CSS and images plus `js/validation.js`.
+- `migrations` — database schema and course-data migrations.
 
-The stored tables are `users` (`id`, `username`, `email`, `password`, `role`), `recipes` (`id`, `name`, `course`, `ingredients`, `description`, `createdBy`), and `favorites` (`id`, `userId`, `recipeId`). The password column stores a hash, never the entered password.
+## Roles and pages
 
-Recipe browsing has separate recipe-name and ingredient filters plus a course selector. Each filled filter must match; text filters trim whitespace, ignore case, and match partial words. The ingredient filter checks every ingredient. Clearing all filters shows every recipe. The home-page quick search matches either a recipe name or an ingredient. The administrator search matches part of a recipe name or course; an empty search also shows all recipes.
+The two roles are `user` and `admin`. Users can browse recipes, view details and manage favorites. Administrators can add, edit and delete recipes. Administrators share one catalogue, and every recipe retains `created_by`; this is a deliberate assumption.
 
-Browser storage is not safe for real credentials: anyone with access to the browser can read or alter `localStorage` in DevTools, and client-side hashing does not make it a trusted authentication system. Phase 3 moves authentication and protected data to a server, where credentials can be handled securely.
+The eight page flows are home, sign-up, login, user browse/search, recipe details, favorites, administrator recipe list, and add/edit recipe. Delete uses a separate POST confirmation page.
+
+## Database behavior
+
+- `Recipe.created_by` uses `PROTECT` because a recipe's creator must remain identifiable and a user should not be deleted while owning recipes.
+- `Ingredient.recipe` and `Favorite.recipe` use `CASCADE`, so deleting a recipe deletes its ingredient rows and favorite records.
+- `Favorite.user` uses `CASCADE`, because favorites belong to a user and should disappear when that user is removed.
+- `Favorite` has a database uniqueness constraint on `(user, recipe)`.
+- Recipe names use a database `Lower('name')` uniqueness constraint. Forms also check case-insensitive uniqueness for friendly errors.
+- Username and email have database case-insensitive uniqueness constraints.
+- All administrators share one catalogue and can edit any recipe. `created_by` remains stored for attribution.
+
+## Validation and security
+
+All POST forms use Django `Form`/`ModelForm`, CSRF protection and server-side validation. JavaScript performs the Phase 2 client-side checks and availability lookups, but never stores data or decides permissions. Availability endpoints return only `{taken: true|false}`.
+
+The custom password validator requires at least eight characters, an uppercase letter, a lowercase letter and a digit. Django hashes passwords. Sessions are database-backed and expire when the browser closes. Role checks are server-side.
+
+## Assumptions
+
+- The Phase 2 “description and instructions” field is represented by one required `Recipe.description` field because the Phase 1/2 project table had one description field.
+- A recipe must have at least one ingredient, and duplicate ingredient names are rejected case-insensitively.
+- Quantity is required text, with no unit-specific parsing.
+- The database is SQLite and `DEBUG = True` is accepted for this course project.
+- Course values are exactly Appetizer, Main Course and Dessert.
+- The initial eight recipes are seeded into the database by a migration. The old browser `localStorage` records are intentionally not imported because Phase 3 uses database-backed data only.
+- The migration creates a course inspection superuser named `admin` with password `Admin123`.

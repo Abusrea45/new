@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}My Favorites | Cravely{% endblock %}
+{% block body_class %}browse-page favorites-page{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/browse.css' %}">
+<link rel="stylesheet" href="{% static 'css/favorites.css' %}">
+{% endblock %}
+{% block content %}
+<main>
+  <section class="browse-content">
+    <div class="browse-heading">
+      <div><p class="eyebrow">Your collection</p><h1>My favorites</h1></div>
+      <p class="browse-intro">Your saved recipes, all in one place.</p>
+    </div>
+    <p class="results-summary">{{ recipes|length }} favorite{{ recipes|length|pluralize }}</p>
+    {% if recipes %}
+      <div class="recipe-grid">
+        {% for recipe in recipes %}
+          <article class="browse-recipe-card">
+            <div class="browse-recipe-body">
+              <p class="recipe-course">{{ recipe.course }}</p>
+              <h3><a href="{% url 'recipes:detail' recipe.pk %}">{{ recipe.name }}</a></h3>
+              <p>{{ recipe.description|truncatewords:22 }}</p>
+              <form method="post" action="{% url 'recipes:favorite' recipe.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline">Remove</button>
+              </form>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <section class="empty-state">
+        <span class="empty-state-icon" aria-hidden="true">♡</span>
+        <h2>No favorites yet</h2>
+        <p>Browse recipes and select a heart to add one to your collection.</p>
+        <a class="btn btn-primary" href="{% url 'recipes:browse' %}">Browse recipes</a>
+      </section>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Delete {{ recipe.name }} | Cravely{% endblock %}
+{% block content %}
+<main class="container">
+  <section class="card">
+    <h1>Confirm deletion</h1>
+    <p>Delete <strong>{{ recipe.name }}</strong> permanently? This action cannot be undone.</p>
+    <p>Its ingredients and all {{ favorite_count }} favorite record{{ favorite_count|pluralize }} will also be deleted.</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="dialog-actions">
+        <a class="btn btn-outline" href="{% url 'recipes:manage' %}">Cancel</a>
+        <button type="submit" class="btn btn-danger">Delete permanently</button>
+      </div>
+    </form>
+  </section>
+</main>
+{% endblock %}

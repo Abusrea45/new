@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Cravely | Browse recipes{% endblock %}
+{% block body_class %}browse-page{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/browse.css' %}">
+<link rel="stylesheet" href="{% static 'css/favorites.css' %}">
+{% endblock %}
+{% block content %}
+<main>
+  <section class="browse-hero">
+    <div class="browse-hero-content">
+      <p class="eyebrow">Good food starts here</p>
+      <h1>Find a recipe to fall for</h1>
+      <p>Filter by name, ingredient, and course to find your next favorite.</p>
+      <form class="recipe-search" method="get" role="search">
+        {{ form.non_field_errors }}
+        {% for field in form %}
+          {{ field }}
+          {{ field.errors }}
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a class="btn btn-outline" href="{% url 'recipes:browse' %}">Clear filters</a>
+      </form>
+    </div>
+  </section>
+  <section class="browse-content">
+    <div class="browse-heading">
+      <div><p class="eyebrow">A little inspiration</p><h2>Explore recipes</h2></div>
+      <p class="browse-intro">Find something delicious to make today.</p>
+    </div>
+    <p class="results-summary">{{ recipes|length }} recipe{{ recipes|length|pluralize }} found</p>
+    {% if recipes %}
+      <div class="recipe-grid">
+        {% for recipe in recipes %}
+          <article class="browse-recipe-card">
+            <div class="browse-recipe-body">
+              <p class="recipe-course">{{ recipe.course }}</p>
+              <h3><a href="{% url 'recipes:detail' recipe.pk %}">{{ recipe.name }}</a></h3>
+              <p>{{ recipe.description|truncatewords:22 }}</p>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <section class="empty-state">
+        <span class="empty-state-icon" aria-hidden="true">⌕</span>
+        <h2>No matching recipes found</h2>
+        <p>Try another recipe name, ingredient, or course.</p>
+        <a class="btn btn-primary" href="{% url 'recipes:browse' %}">Clear filters</a>
+      </section>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}

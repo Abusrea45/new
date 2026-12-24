@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Cravely | Recipe management{% endblock %}
+{% block body_class %}admin-page{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/dashbord.css' %}">{% endblock %}
+{% block content %}
+<main class="main-content">
+  <div class="header">
+    <div><p class="eyebrow">Administrator view</p><h1>Recipe management</h1></div>
+    <a class="btn btn-primary" href="{% url 'recipes:add' %}">Add recipe</a>
+  </div>
+  <section class="stats-grid">
+    <article class="stat-card"><h2>Total recipes</h2><p class="number">{{ recipes|length }}</p></article>
+    <article class="stat-card"><h2>Registered users</h2><p class="number">{{ total_users }}</p></article>
+  </section>
+  <section class="recipes-section">
+    <div class="section-tools">
+      <h2>Recipes</h2>
+      <form class="dashboard-search" method="get">
+        {{ form.q }}
+        {{ form.q.errors }}
+        <button class="btn btn-outline" type="submit">Search</button>
+        <a class="btn btn-outline" href="{% url 'recipes:manage' %}">Clear</a>
+      </form>
+    </div>
+    <p class="results-summary">{{ recipes|length }} recipe{{ recipes|length|pluralize }} found</p>
+    {% if recipes %}
+      <div class="recipes-grid">
+        {% for recipe in recipes %}
+          <article class="recipe-card">
+            <div class="recipe-body">
+              <p class="recipe-info">{{ recipe.course }}</p>
+              <h3 class="recipe-title">{{ recipe.name }}</h3>
+              <p class="recipe-info">{{ recipe.favorite_count }} favorite{{ recipe.favorite_count|pluralize }}</p>
+            </div>
+            <div class="recipe-footer">
+              <a class="action-btn btn-edit" href="{% url 'recipes:edit' recipe.pk %}">Edit</a>
+              <a class="action-btn btn-delete" href="{% url 'recipes:delete' recipe.pk %}">Delete</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="table-empty-state">No matching recipes found.</p>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}

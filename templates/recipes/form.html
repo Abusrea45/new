@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{% if recipe %}Edit recipe{% else %}Add a recipe{% endif %} | Cravely{% endblock %}
+{% block body_class %}app-page{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/auth.css' %}">{% endblock %}
+{% block content %}
+<main>
+  <section class="auth-section">
+    <div class="auth-card recipe-form-card">
+      <p class="eyebrow">Administrator view</p>
+      <h1>{% if recipe %}Edit recipe{% else %}Add a recipe{% endif %}</h1>
+      <p class="auth-subtitle">{% if recipe %}Update this recipe and its ingredients.{% else %}Share a delicious new recipe with the community.{% endif %}</p>
+      <form method="post" id="recipe-form"
+        data-recipe-name-url="{% if recipe %}{% url 'recipes:recipe_name_taken_edit' recipe.pk %}{% else %}{% url 'recipes:recipe_name_taken' %}{% endif %}">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+          <div class="form-group">
+            {{ field.label_tag }}
+            {{ field }}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+        <fieldset class="ingredient-fields">
+          <legend>Ingredients</legend>
+          {{ formset.management_form }}
+          {{ formset.non_form_errors }}
+          <div id="ingredient-rows">
+            {% for ingredient_form in formset.forms %}
+              <div class="ingredient-row" data-ingredient-row>
+                {{ ingredient_form.id }}
+                <div>
+                  {{ ingredient_form.name.label_tag }}
+                  {{ ingredient_form.name }}
+                  {{ ingredient_form.name.errors }}
+                </div>
+                <div>
+                  {{ ingredient_form.quantity.label_tag }}
+                  {{ ingredient_form.quantity }}
+                  {{ ingredient_form.quantity.errors }}
+                </div>
+                <div class="delete-control">
+                  {{ ingredient_form.DELETE }}
+                  <button type="button" class="btn btn-outline remove-ingredient">Remove</button>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+          <button type="button" class="btn btn-outline" id="add-ingredient">Add ingredient</button>
+        </fieldset>
+        <template id="ingredient-empty-template">
+          <div class="ingredient-row" data-ingredient-row>
+            {{ formset.empty_form.id }}
+            <div>
+              {{ formset.empty_form.name.label_tag }}
+              {{ formset.empty_form.name }}
+            </div>
+            <div>
+              {{ formset.empty_form.quantity.label_tag }}
+              {{ formset.empty_form.quantity }}
+            </div>
+            <div class="delete-control">
+              {{ formset.empty_form.DELETE }}
+              <button type="button" class="btn btn-outline remove-ingredient">Remove</button>
+            </div>
+          </div>
+        </template>
+        <div class="form-actions">
+          <a href="{% url 'recipes:manage' %}" class="btn btn-outline">Cancel</a>
+          <button type="submit" class="btn btn-primary">Save recipe</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+{% endblock %}
